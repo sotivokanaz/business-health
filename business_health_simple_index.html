@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Health Checkup Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .app-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .app-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .assessment-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .form-content {
+            padding: 40px;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            border-bottom: 3px solid #28a745;
+            padding-bottom: 10px;
+        }
+        
+        .question-group {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .question-title {
+            color: #2c3e50;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .option {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .option:hover {
+            border-color: #28a745;
+            box-shadow: 0 2px 10px rgba(40, 167, 69, 0.1);
+        }
+        
+        .option.selected {
+            background: #d4edda;
+            border-color: #28a745;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 12px;
+            scale: 1.2;
+        }
+        
+        .score-indicator {
+            margin-left: auto;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+        
+        .score-excellent { background: #d4edda; color: #155724; }
+        .score-good { background: #d1ecf1; color: #0c5460; }
+        .score-fair { background: #fff3cd; color: #856404; }
+        .score-poor { background: #f8d7da; color: #721c24; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #218838, #1e9b7a);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .step {
+            display: none;
+        }
+        
+        .step.active {
+            display: block;
+        }
+        
+        .report-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .report-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .health-score {
+            display: inline-block;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .health-excellent { background: linear-gradient(135deg, #28a745, #20c997); }
+        .health-good { background: linear-gradient(135deg, #17a2b8, #138496); }
+        .health-fair { background: linear-gradient(135deg, #ffc107, #e0a800); }
+        .health-poor { background: linear-gradient(135deg, #dc3545, #c82333); }
+        
+        .vital-signs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .vital-sign {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #28a745;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .form-content { padding: 20px; }
+            .navigation { padding: 20px; }
+            .app-header h1 { font-size: 2em; }
+            .vital-signs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-header">
+            <h1>🏥 Business Health Checkup</h1>
+            <p style="font-size: 1.2em; opacity: 0.9;">Comprehensive Business Diagnostic Assessment</p>
+            <p style="font-size: 1em; opacity: 0.8;">Get your business vital signs checked in 5 minutes</p>
+        </div>
+        
+        <div id="assessmentForm" class="assessment-card">
+            <div class="progress-header">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: #666;">
+                    <span id="stepCounter">Step 1 of 5</span>
+                    <span id="sectionName">Business Overview</span>
+                </div>
+            </div>
+            
+            <div class="form-content">
+                <!-- Step 1: Business Overview -->
+                <div id="step1" class="step active">
+                    <h2 class="section-title">🏢 Business Overview</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Business Name</div>
+                        <input type="text" id="businessName" placeholder="Enter your business name">
+                    </div>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Business Size</div>
+                        <label class="option">
+                            <input type="radio" name="business_size" value="solo">
+                            <span>Solo/Freelancer (1 person)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="business_size" value="small">
+                            <span>Small Business (2-10 employees)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="business_size" value="medium">
+                            <span>Medium Business (11-50 employees)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="business_size" value="large">
+                            <span>Large Business (50+ employees)</span>
+                        </label>
+                    </div>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Years in Operation</div>
+                        <label class="option">
+                            <input type="radio" name="years_operation" value="startup">
+                            <span>Startup (Less than 2 years)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="years_operation" value="growing">
+                            <span>Growing (2-5 years)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="years_operation" value="established">
+                            <span>Established (5-10 years)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="years_operation" value="mature">
+                            <span>Mature (10+ years)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Financial Health -->
+                <div id="step2" class="step">
+                    <h2 class="section-title">💰 Financial Health</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Cash Flow Status</div>
+                        <label class="option">
+                            <input type="radio" name="cash_flow" value="excellent">
+                            <span>Consistently positive, strong reserves</span>
+                            <div class="score-indicator score-excellent">Excellent</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="cash_flow" value="good">
+                            <span>Generally positive, some fluctuations</span>
+                            <div class="score-indicator score-good">Good</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="cash_flow" value="fair">
+                            <span>Break-even, tight but manageable</span>
+                            <div class="score-indicator score-fair">Fair</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="cash_flow" value="poor">
+                            <span>Often negative, struggling to pay bills</span>
+                            <div class="score-indicator score-poor">Poor</div>
+                        </label>
+                    </div>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Profitability Trend</div>
+                        <label class="option">
+                            <input type="radio" name="profitability" value="excellent">
+                            <span>Profit margins increasing consistently</span>
+                            <div class="score-indicator score-excellent">Excellent</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="profitability" value="good">
+                            <span>Stable profit margins, some growth</span>
+                            <div class="score-indicator score-good">Good</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="profitability" value="fair">
+                            <span>Break-even or minimal profit</span>
+                            <div class="score-indicator score-fair">Fair</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="profitability" value="poor">
+                            <span>Losing money consistently</span>
+                            <div class="score-indicator score-poor">Poor</div>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Operations -->
+                <div id="step3" class="step">
+                    <h2 class="section-title">⚙️ Operations Health</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Process Efficiency</div>
+                        <label class="option">
+                            <input type="radio" name="process_efficiency" value="excellent">
+                            <span>All processes documented, automated where possible</span>
+                            <div class="score-indicator score-excellent">Excellent</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="process_efficiency" value="good">
+                            <span>Key processes documented, some automation</span>
+                            <div class="score-indicator score-good">Good</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="process_efficiency" value="fair">
+                            <span>Basic processes in place, mostly manual</span>
+                            <div class="score-indicator score-fair">Fair</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="process_efficiency" value="poor">
+                            <span>Ad-hoc processes, lots of inefficiencies</span>
+                            <div class="score-indicator score-poor">Poor</div>
+                        </label>
+                    </div>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Quality Control</div>
+                        <label class="option">
+                            <input type="radio" name="quality_control" value="excellent">
+                            <span>Robust quality systems, continuous improvement</span>
+                            <div class="score-indicator score-excellent">Excellent</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="quality_control" value="good">
+                            <span>Good quality checks, occasional reviews</span>
+                            <div class="score-indicator score-good">Good</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="quality_control" value="fair">
+                            <span>Basic quality measures, reactive approach</span>
+                            <div class="score-indicator score-fair">Fair</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="quality_control" value="poor">
+                            <span>Limited quality control, frequent issues</span>
+                            <div class="score-indicator score-poor">Poor</div>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Sales & Marketing -->
+                <div id="step4" class="step">
+                    <h2 class="section-title">📈 Sales & Marketing Health</h2>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Lead Generation</div>
+                        <label class="option">
+                            <input type="radio" name="lead_generation" value="excellent">
+                            <span>Consistent, high-quality leads from multiple channels</span>
+                            <div class="score-indicator score-excellent">Excellent</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="lead_generation" value="good">
+                            <span>Good lead flow, mostly from 1-2 channels</span>
+                            <div class="score-indicator score-good">Good</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="lead_generation" value="fair">
+                            <span>Inconsistent leads, relies heavily on referrals</span>
+                            <div class="score-indicator score-fair">Fair</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="lead_generation" value="poor">
+                            <span>Struggling to generate new leads</span>
+                            <div class="score-indicator score-poor">Poor</div>
+                        </label>
+                    </div>
+                    
+                    <div class="question-group">
+                        <div class="question-title">Customer Retention</div>
+                        <label class="option">
+                            <input type="radio" name="customer_retention" value="excellent">
+                            <span>High retention (90%+), strong loyalty programs</span>
+                            <div class="score-indicator score-excellent">Excellent</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="customer_retention" value="good">
+                            <span>Good retention (70-90%)</span>
+                            <div class="score-indicator score-good">Good</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="customer_retention" value="fair">
+                            <span>Average retention (50-70%)</span>
+                            <div class="score-indicator score-fair">Fair</div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="customer_retention" value="poor">
+                            <span>Poor retention (<50%)</span>
+                            <div class="score-indicator score-poor">Poor</div>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Step 5: Results -->
+                <div id="step5" class="step">
+                    <h2 class="section-title">🏥 Health Check Complete!</h2>
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 1.2em; margin-bottom: 20px;">
+                            Analyzing your business vital signs...
+                        </div>
+                        <div style="width: 60px; height: 60px; border: 6px solid #e9ecef; border-top: 6px solid #28a745; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button id="prevBtn" class="btn btn-secondary" style="display: none;">Previous</button>
+                <div>
+                    <span id="debugInfo" style="font-size: 0.8em; color: #666;"></span>
+                </div>
+                <button id="nextBtn" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+        
+        <!-- Results Report -->
+        <div id="reportContainer" class="report-container"></div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let formData = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            setupForm();
+            updateUI();
+        });
+        
+        function setupForm() {
+            document.getElementById('businessName').addEventListener('input', function(e) {
+                formData.businessName = e.target.value;
+                updateUI();
+            });
+            
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function(e) {
+                    document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r => {
+                        r.closest('.option').classList.remove('selected');
+                    });
+                    
+                    e.target.closest('.option').classList.add('selected');
+                    formData[e.target.name] = e.target.value;
+                    updateUI();
+                });
+            });
+            
+            document.getElementById('nextBtn').addEventListener('click', nextStep);
+            document.getElementById('prevBtn').addEventListener('click', prevStep);
+        }
+        
+        function nextStep() {
+            if (currentStep === totalSteps) {
+                generateReport();
+                return;
+            }
+            
+            if (!isStepComplete()) {
+                alert('Please complete all required fields before proceeding.');
+                return;
+            }
+            
+            hideCurrentStep();
+            currentStep++;
+            showCurrentStep();
+            updateUI();
+        }
+        
+        function prevStep() {
+            if (currentStep > 1) {
+                hideCurrentStep();
+                currentStep--;
+                showCurrentStep();
+                updateUI();
+            }
+        }
+        
+        function hideCurrentStep() {
+            const step = document.getElementById(`step${currentStep}`);
+            if (step) step.classList.remove('active');
+        }
+        
+        function showCurrentStep() {
+            const step = document.getElementById(`step${currentStep}`);
+            if (step) step.classList.add('active');
+        }
+        
+        function isStepComplete() {
+            switch(currentStep) {
+                case 1:
+                    return formData.businessName && formData.business_size && formData.years_operation;
+                case 2:
+                    return formData.cash_flow && formData.profitability;
+                case 3:
+                    return formData.process_efficiency && formData.quality_control;
+                case 4:
+                    return formData.lead_generation && formData.customer_retention;
+                case 5:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        
+        function updateUI() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('stepCounter').textContent = `Step ${currentStep} of ${totalSteps}`;
+            
+            const sectionNames = [
+                'Business Overview', 'Financial Health', 'Operations Health', 
+                'Sales & Marketing', 'Health Report'
+            ];
+            document.getElementById('sectionName').textContent = sectionNames[currentStep - 1];
+            
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.style.display = currentStep > 1 ? 'inline-block' : 'none';
+            
+            if (currentStep === totalSteps) {
+                nextBtn.textContent = 'Generate Health Report';
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.textContent = 'Next';
+                nextBtn.disabled = !isStepComplete();
+            }
+            
+            document.getElementById('debugInfo').textContent = 
+                `Complete: ${isStepComplete() ? 'Yes' : 'No'}`;
+        }
+        
+        function generateReport() {
+            document.getElementById('assessmentForm').style.display = 'none';
+            
+            const healthScores = calculateHealthScores(formData);
+            const reportHTML = createHealthReport(healthScores, formData);
+            
+            document.getElementById('reportContainer').innerHTML = reportHTML;
+            document.getElementById('reportContainer').style.display = 'block';
+            document.getElementById('reportContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function calculateHealthScores(data) {
+            const scoreMap = {
+                'excellent': 100,
+                'good': 75,
+                'fair': 50,
+                'poor': 25
+            };
+            
+            const questions = ['cash_flow', 'profitability', 'process_efficiency', 'quality_control', 'lead_generation', 'customer_retention'];
+            let totalScore = 0;
+            let count = 0;
+            
+            questions.forEach(question => {
+                if (data[question]) {
+                    totalScore += scoreMap[data[question]] || 0;
+                    count++;
+                }
+            });
+            
+            const overallScore = count > 0 ? Math.round(totalScore / count) : 0;
+            
+            return {
+                overall: overallScore,
+                areas: {
+                    financial: Math.round(((scoreMap[data.cash_flow] || 0) + (scoreMap[data.profitability] || 0)) / 2),
+                    operations: Math.round(((scoreMap[data.process_efficiency] || 0) + (scoreMap[data.quality_control] || 0)) / 2),
+                    sales_marketing: Math.round(((scoreMap[data.lead_generation] || 0) + (scoreMap[data.customer_retention] || 0)) / 2)
+                }
+            };
+        }
+        
+        function createHealthReport(scores, data) {
+            const overallScore = scores.overall;
+            let healthGrade, healthClass, diagnosis;
+            
+            if (overallScore >= 85) {
+                healthGrade = 'A+';
+                healthClass = 'excellent';
+                diagnosis = 'Excellent Business Health';
+            } else if (overallScore >= 75) {
+                healthGrade = 'A';
+                healthClass = 'good';
+                diagnosis = 'Good Business Health';
+            } else if (overallScore >= 60) {
+                healthGrade = 'B';
+                healthClass = 'fair';
+                diagnosis = 'Fair Business Health';
+            } else {
+                healthGrade = 'C';
+                healthClass = 'poor';
+                diagnosis = 'Business Health Concerns';
+            }
+            
+            return `
+                <div class="report-header">
+                    <h1>🏥 Business Health Report</h1>
+                    <div style="font-size: 1.1em; opacity: 0.9; margin-top: 10px;">
+                        ${data.businessName || 'Your Business'} • ${new Date().toLocaleDateString()}
+                    </div>
+                    
+                    <div class="health-score health-${healthClass}">
+                        <div style="font-size: 1em; line-height: 1;">${overallScore}</div>
+                        <div style="font-size: 0.3em; opacity: 0.8; margin-top: 5px;">${healthGrade}</div>
+                    </div>
+                    
+                    <div style="font-size: 1.5em; font-weight: bold; margin: 20px 0;">
+                        ${diagnosis}
+                    </div>
+                </div>
+                
+                <div style="padding: 40px;">
+                    <h2 style="color: #2c3e50; border-bottom: 2px solid #28a745; padding-bottom: 10px; margin-bottom: 30px;">
+                        🩺 Vital Signs Analysis
+                    </h2>
+                    
+                    <div class="vital-signs">
+                        <div class="vital-sign">
+                            <h4>💰 Financial Health</h4>
+                            <div style="font-size: 2em; font-weight: bold; color: ${getScoreColor(scores.areas.financial)}; margin: 10px 0;">
+                                ${scores.areas.financial}
+                            </div>
+                        </div>
+                        
+                        <div class="vital-sign">
+                            <h4>⚙️ Operations</h4>
+                            <div style="font-size: 2em; font-weight: bold; color: ${getScoreColor(scores.areas.operations)}; margin: 10px 0;">
+                                ${scores.areas.operations}
+                            </div>
+                        </div>
+                        
+                        <div class="vital-sign">
+                            <h4>📈 Sales & Marketing</h4>
+                            <div style="font-size: 2em; font-weight: bold; color: ${getScoreColor(scores.areas.sales_marketing)}; margin: 10px 0;">
+                                ${scores.areas.sales_marketing}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #e3f2fd; padding: 25px; border-radius: 8px; border-left: 4px solid #2196F3; margin: 30px 0;">
+                        <h3 style="color: #1976D2; margin-bottom: 15px;">💊 Treatment Recommendations</h3>
+                        ${generateRecommendations(scores)}
+                    </div>
+                    
+                    <div style="background: #2c3e50; color: white; padding: 30px; text-align: center; margin-top: 40px; border-radius: 10px;">
+                        <h3 style="margin-bottom: 15px;">🏥 Ready for Your Business Check-up?</h3>
+                        <p style="margin-bottom: 20px;">Our business health specialists can help you implement these recommendations.</p>
+                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="restartAssessment()" class="btn btn-primary" style="margin: 0;">Take Another Check-up</button>
+                        </div>
+                        <div style="margin-top: 20px; opacity: 0.9; font-size: 0.9em;">
+                            <p><strong>Contact:</strong> hello@yourbusinesshealth.com | +60 12-345-6789</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function getScoreColor(score) {
+            if (score >= 85) return '#28a745';
+            if (score >= 75) return '#17a2b8';
+            if (score >= 60) return '#ffc107';
+            return '#dc3545';
+        }
+        
+        function generateRecommendations(scores) {
+            const recommendations = [];
+            
+            if (scores.areas.financial < 75) {
+                recommendations.push('• <strong>Financial Health:</strong> Improve cash flow management and profitability analysis');
+            }
+            
+            if (scores.areas.operations < 75) {
+                recommendations.push('• <strong>Operations:</strong> Document processes and implement quality control systems');
+            }
+            
+            if (scores.areas.sales_marketing < 75) {
+                recommendations.push('• <strong>Sales & Marketing:</strong> Develop lead generation strategies and customer retention programs');
+            }
+            
+            if (recommendations.length === 0) {
+                recommendations.push('• <strong>Maintenance:</strong> Continue current excellent performance and explore growth opportunities');
+                recommendations.push('• <strong>Innovation:</strong> Consider new market opportunities and strategic partnerships');
+            }
+            
+            if (scores.overall >= 75) {
+                recommendations.push('• <strong>Growth Focus:</strong> Your business is healthy - consider expansion opportunities');
+            } else {
+                recommendations.push('• <strong>Priority Focus:</strong> Address the areas above within the next 90 days');
+            }
+            
+            return recommendations.join('<br>');
+        }
+        
+        function restartAssessment() {
+            currentStep = 1;
+            formData = {};
+            
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.checked = false;
+                input.closest('.option').classList.remove('selected');
+            });
+            document.getElementById('businessName').value = '';
+            
+            document.getElementById('assessmentForm').style.display = 'block';
+            document.getElementById('reportContainer').style.display = 'none';
+            
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById('step1').classList.add('active');
+            
+            updateUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
+            
